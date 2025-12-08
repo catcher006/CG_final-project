@@ -18,6 +18,11 @@ extern float cameraYaw;
 extern float cameraPitch;
 extern bool isCameraMode;
 
+// 카메라 인트로 애니메이션
+extern bool isIntroAnimation;
+extern float introAnimationTime;
+extern const float INTRO_DURATION;
+
 // 다트 발사
 extern bool isFired;
 extern float dartTime;

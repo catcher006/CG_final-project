@@ -5,6 +5,7 @@ namespace Game {
     void mouse(int button, int state, int x, int y) {
         if (isCameraMode) return;
         if (matchOver) return; // 매치 종료 시 발사 금지
+        if (isIntroAnimation) return; // 인트로 애니메이션 중 발사 금지
 
         // UI가 표시 중이거나 UI 큐에 항목이 있으면 다트 발사 금지
         if (uiTimer > 0.0f || uiTexture != 0 || !uiQueue.empty()) {

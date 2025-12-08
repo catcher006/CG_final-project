@@ -18,8 +18,43 @@ namespace Game {
         lightSwingAngle = sin(currentTime * 2.0f);
         swingingLightPos.x = sin(lightSwingAngle) * 8.0f;
 
-        // UI 큐 업데이트
-        updateUIQueue(deltaTime);
+        // 인트로 애니메이션 처리
+        if (isIntroAnimation) {
+            introAnimationTime += deltaTime;
+            
+            // 방 중앙(0, 5, 0)을 중심으로 원형 궤도로 회전
+            float radius = 20.0f; // 회전 반경
+            float heightOffset = 5.0f; // 카메라 높이
+            float angle = (introAnimationTime / INTRO_DURATION) * 2.5f * 3.14159265359f; // 360도
+            
+            // 카메라 위치 계산 (원형 궤도)
+            cameraPos.x = radius * cos(angle);
+            cameraPos.y = heightOffset;
+            cameraPos.z = radius * sin(angle);
+            
+            // 카메라가 항상 방 중앙을 바라보도록 설정
+            glm::vec3 center(0.0f, 0.0f, 0.0f);
+            glm::vec3 direction = glm::normalize(center - cameraPos);
+            cameraFront = direction;
+            
+            // 인트로 애니메이션 종료
+            if (introAnimationTime >= INTRO_DURATION) {
+                isIntroAnimation = false;
+                // 카메라를 초기 위치로 복원
+                cameraPos = glm::vec3(0.0f, 0.0f, 15.0f);
+                cameraFront = glm::vec3(0.0f, 0.0f, -1.0f);
+                cameraYaw = -90.0f;
+                cameraPitch = 0.0f;
+                
+                // Player 1 턴 UI 표시
+                showPlayerTurn(1);
+            }
+        }
+
+        // UI 큐 업데이트 (인트로 애니메이션 중에는 UI 업데이트 안 함)
+        if (!isIntroAnimation) {
+            updateUIQueue(deltaTime);
+        }
 
         if (isResetting) {
             resetTimer += deltaTime;

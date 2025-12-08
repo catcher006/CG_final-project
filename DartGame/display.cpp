@@ -229,8 +229,15 @@ namespace Game {
         g_Shader->setFloat("tintFactor", 0.0f);
 
         glm::mat4 view;
-        if (isCameraMode) view = glm::lookAt(cameraPos, cameraPos + cameraFront, cameraUp);
-        else view = glm::lookAt(cameraPos, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 1.0f, 0.0f));
+        if (isIntroAnimation) {
+            // 인트로 애니메이션: 방 중앙을 바라보는 카메라
+            glm::vec3 center(0.0f, 0.0f, 0.0f);
+            view = glm::lookAt(cameraPos, center, cameraUp);
+        } else if (isCameraMode) {
+            view = glm::lookAt(cameraPos, cameraPos + cameraFront, cameraUp);
+        } else {
+            view = glm::lookAt(cameraPos, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 1.0f, 0.0f));
+        }
 
         glm::mat4 projection = glm::perspective(glm::radians(45.0f), (float)windowWidth / (float)windowHeight, 0.1f, 100.0f);
         g_Shader->setMat4("view", view);
@@ -250,14 +257,35 @@ namespace Game {
         g_Plane->draw();
 
         // ==========================================
-        // 2. 벽 (Walls) 그리기
+        // 2. 천장 (Ceiling) 그리기
+        // ==========================================
+        glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, texFloor);
+        glActiveTexture(GL_TEXTURE1); glBindTexture(GL_TEXTURE_2D, texFloorNormal);
+
+        model = glm::mat4(1.0f);
+        model = glm::translate(model, glm::vec3(0.0f, 30.0f, 0.0f));
+        model = glm::rotate(model, glm::radians(90.0f), glm::vec3(1.0f, 0.0f, 0.0f));
+        model = glm::scale(model, glm::vec3(40.0f, 40.0f, 1.0f));
+        g_Shader->setMat4("model", model);
+        g_Plane->draw();
+
+        // ==========================================
+        // 3. 벽 (Walls) 그리기
         // ==========================================
         glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, texWall);
         glActiveTexture(GL_TEXTURE1); glBindTexture(GL_TEXTURE_2D, texWallNormal);
 
-        // [뒷벽]
+        // [뒷벽 - 다트판 뒤]
         model = glm::mat4(1.0f);
         model = glm::translate(model, glm::vec3(0.0f, 10.0f, -20.0f));
+        model = glm::scale(model, glm::vec3(40.0f, 40.0f, 1.0f));
+        g_Shader->setMat4("model", model);
+        g_Plane->draw();
+
+        // [앞벽 - 플레이어 뒤]
+        model = glm::mat4(1.0f);
+        model = glm::translate(model, glm::vec3(0.0f, 10.0f, 20.0f));
+        model = glm::rotate(model, glm::radians(180.0f), glm::vec3(0.0f, 1.0f, 0.0f));
         model = glm::scale(model, glm::vec3(40.0f, 40.0f, 1.0f));
         g_Shader->setMat4("model", model);
         g_Plane->draw();
@@ -279,7 +307,7 @@ namespace Game {
         g_Plane->draw();
 
         // ==========================================
-        // 3. 다트판
+        // 4. 다트판
         // ==========================================
         glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, texBoard);
         glActiveTexture(GL_TEXTURE1); glBindTexture(GL_TEXTURE_2D, texBoardNormal);
@@ -348,7 +376,7 @@ namespace Game {
         }
 
         // ==========================================
-        // 4. 현재 날아가는/조준 중인 다트
+        // 5. 현재 날아가는/조준 중인 다트
         // ==========================================
         if (isFired || (!isFired && !isResetting && !matchOver)) {
             g_Shader->use();

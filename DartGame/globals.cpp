@@ -12,6 +12,11 @@ float cameraYaw = -90.0f;
 float cameraPitch = 0.0f;
 bool isCameraMode = false;
 
+// 카메라 인트로 애니메이션
+bool isIntroAnimation = true;
+float introAnimationTime = 0.0f;
+const float INTRO_DURATION = 5.0f; // 5초 동안 한 바퀴 회전
+
 bool isFired = false;
 float dartTime = 0.0f;
 glm::vec3 dartStartPos = glm::vec3(0.0f, -1.0f, 12.0f);
